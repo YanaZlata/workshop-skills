@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Урок: Скиллы в Claude Code — AI Маркетолог</title>
+  <style>
+    :root {
+      --bg: #0f0f13;
+      --surface: #18181f;
+      --surface2: #1f1f2a;
+      --border: #2a2a38;
+      --accent: #7c6aff;
+      --accent2: #a78bfa;
+      --accent-glow: rgba(124,106,255,0.15);
+      --green: #34d399;
+      --green-glow: rgba(52,211,153,0.12);
+      --orange: #fb923c;
+      --orange-glow: rgba(251,146,60,0.12);
+      --yellow: #fbbf24;
+      --yellow-glow: rgba(251,191,36,0.12);
+      --red: #f87171;
+      --red-glow: rgba(248,113,113,0.12);
+      --blue: #60a5fa;
+      --blue-glow: rgba(96,165,250,0.12);
+      --text: #e2e2ee;
+      --text-muted: #8b8ba0;
+      --text-dim: #5a5a72;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --sidebar-w: 256px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 20px 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .sidebar-logo {
+      padding: 0 18px 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .sidebar-logo .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-glow);
+      border: 1px solid var(--accent);
+      color: var(--accent2);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    .sidebar-logo h2 { font-size: 13px; font-weight: 700; color: var(--text); }
+    .sidebar-logo p { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+    .nav-section {
+      padding: 0 12px 3px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin: 10px 0 3px;
+    }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 12px;
+      margin: 0 6px;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 12.5px;
+      transition: all .15s;
+      cursor: pointer;
+    }
+    .nav-link:hover { background: var(--surface2); color: var(--text); }
+    .nav-link.active { background: var(--accent-glow); color: var(--accent2); font-weight: 600; }
+    .nav-link .ic { font-size: 14px; width: 18px; text-align: center; flex-shrink: 0; }
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 14px 18px 0;
+      border-top: 1px solid var(--border);
+    }
+    .prog-label { font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 8px; }
+    .prog-bar { display: grid; grid-template-columns: repeat(9,1fr); gap: 4px; margin-bottom: 10px; }
+    .prog-seg { height: 3px; border-radius: 2px; background: var(--border); }
+    .prog-seg.done { background: rgba(52,211,153,.5); }
+    .prog-seg.active { background: var(--accent); }
+    .prog-info { font-size: 11px; color: var(--text-dim); }
+    .prog-info span { color: var(--accent2); font-weight: 700; }
+
+    /* ── MAIN ── */
+    main { flex: 1; max-width: 900px; padding: 48px 44px 80px; overflow-x: hidden; }
+
+    /* ── HERO ── */
+    .hero { margin-bottom: 60px; }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-glow);
+      border: 1px solid rgba(124,106,255,.4);
+      color: var(--accent2);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      padding: 4px 12px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-size: 40px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -.5px;
+      background: linear-gradient(135deg, #e2e2ee 0%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 14px;
+    }
+    .hero p { font-size: 16px; color: var(--text-muted); max-width: 600px; margin-bottom: 22px; }
+    .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      padding: 5px 13px;
+      border-radius: 20px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ── SECTION ── */
+    .section { margin-bottom: 64px; scroll-margin-top: 24px; }
+    .section-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 28px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .s-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; flex-shrink: 0;
+      background: var(--accent-glow);
+      border: 1px solid rgba(124,106,255,.3);
+    }
+    .s-icon.green  { background: var(--green-glow);  border-color: rgba(52,211,153,.3); }
+    .s-icon.orange { background: var(--orange-glow); border-color: rgba(251,146,60,.3); }
+    .s-icon.yellow { background: var(--yellow-glow); border-color: rgba(251,191,36,.3); }
+    .s-icon.red    { background: var(--red-glow);    border-color: rgba(248,113,113,.3); }
+    .s-icon.blue   { background: var(--blue-glow);   border-color: rgba(96,165,250,.3); }
+    .section-header h2 { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
+    .section-header .sub { font-size: 13px; color: var(--text-muted); }
+
+    /* ── PART DIVIDER ── */
+    .part-div {
+      display: flex; align-items: center; gap: 14px;
+      margin: 60px 0 44px;
+    }
+    .part-div-line { flex: 1; height: 1px; background: var(--border); }
+    .part-div-badge {
+      background: var(--accent-glow);
+      border: 1px solid rgba(124,106,255,.4);
+      color: var(--accent2);
+      font-size: 10px; font-weight: 700;
+      letter-spacing: .1em; text-transform: uppercase;
+      padding: 5px 16px; border-radius: 20px;
+      white-space: nowrap;
+    }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 14px;
+      transition: border-color .2s;
+    }
+    .card:hover { border-color: rgba(124,106,255,.35); }
+    .card-title {
+      font-size: 15px; font-weight: 700;
+      margin-bottom: 10px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .card-body { font-size: 13.5px; color: var(--text-muted); line-height: 1.65; }
+    .card-body strong { color: var(--text); }
+    .card-grid   { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+    .card-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+
+    /* ── CALLOUT ── */
+    .callout {
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      display: flex; gap: 13px;
+      border: 1px solid;
+    }
+    .callout-ico { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+    .callout-body { font-size: 13.5px; color: var(--text-muted); line-height: 1.65; }
+    .callout-body strong { color: var(--text); font-weight: 700; display: block; margin-bottom: 4px; font-size: 14px; }
+    .callout-body em { color: var(--text); font-style: normal; }
+    .callout-body code { background: var(--surface2); color: var(--accent2); padding: 1px 7px; border-radius: 5px; font-size: 12px; font-family: monospace; }
+    .callout.purple { background: var(--accent-glow); border-color: rgba(124,106,255,.3); }
+    .callout.green  { background: var(--green-glow);  border-color: rgba(52,211,153,.3); }
+    .callout.orange { background: var(--orange-glow); border-color: rgba(251,146,60,.3); }
+    .callout.yellow { background: var(--yellow-glow); border-color: rgba(251,191,36,.3); }
+    .callout.red    { background: var(--red-glow);    border-color: rgba(248,113,113,.3); }
+    .callout.blue   { background: var(--blue-glow);   border-color: rgba(96,165,250,.3); }
+
+    /* ── TABLE ── */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    thead th {
+      background: var(--surface2);
+      color: var(--text-muted);
+      font-size: 10px; font-weight: 700;
+      letter-spacing: .08em; text-transform: uppercase;
+      padding: 11px 16px; text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    td { padding: 12px 16px; border-bottom: 1px solid var(--border); color: var(--text-muted); vertical-align: top; }
+    td:first-child { color: var(--text); font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,.015); }
+
+    /* ── TAGS ── */
+    .tag {
+      display: inline-block;
+      border-radius: 6px; font-size: 11px; font-weight: 700; padding: 3px 9px;
+    }
+    .tag-purple { background: var(--accent-glow); color: var(--accent2); border: 1px solid rgba(124,106,255,.3); }
+    .tag-green  { background: var(--green-glow);  color: var(--green);   border: 1px solid rgba(52,211,153,.3); }
+    .tag-orange { background: var(--orange-glow); color: var(--orange);  border: 1px solid rgba(251,146,60,.3); }
+    .tag-blue   { background: var(--blue-glow);   color: var(--blue);    border: 1px solid rgba(96,165,250,.3); }
+    .tag-red    { background: var(--red-glow);    color: var(--red);     border: 1px solid rgba(248,113,113,.3); }
+    .tag-yellow { background: var(--yellow-glow); color: var(--yellow);  border: 1px solid rgba(251,191,36,.3); }
+
+    /* ── STEPS ── */
+    .steps { counter-reset: step; }
+    .step {
+      display: flex; gap: 14px;
+      margin-bottom: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 17px;
+      transition: border-color .2s;
+    }
+    .step:hover { border-color: rgba(124,106,255,.35); }
+    .step-n {
+      counter-increment: step;
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--accent-glow);
+      border: 1px solid rgba(124,106,255,.4);
+      color: var(--accent2);
+      font-weight: 800; font-size: 12px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-n::before { content: counter(step); }
+    .step-b { flex: 1; }
+    .step-title { font-weight: 700; font-size: 14px; margin-bottom: 3px; color: var(--text); }
+    .step-desc  { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+    .step-desc code { background: var(--surface2); color: var(--accent2); padding: 1px 7px; border-radius: 5px; font-size: 12px; font-family: monospace; }
+
+    /* ── CODE BLOCK ── */
+    .code-block {
+      background: #0a0a0f;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      font-family: 'SF Mono','Fira Code',monospace;
+      font-size: 13px;
+      line-height: 1.9;
+      margin-bottom: 14px;
+    }
+    .code-block .cl { color: var(--accent2); font-weight: 700; }
+    .code-block .cv { color: var(--green); }
+    .code-block .cc { color: var(--text-dim); }
+    .code-block .co { color: var(--orange); }
+
+    /* ── ENTITY FLOW ── */
+    .entity-flow {
+      display: flex; align-items: center; gap: 0;
+      margin-bottom: 16px;
+    }
+    .entity-box {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      text-align: center;
+      transition: border-color .2s;
+    }
+    .entity-box:hover { border-color: rgba(124,106,255,.4); }
+    .entity-box.active { border-color: var(--accent); background: var(--accent-glow); }
+    .entity-box .e-icon { font-size: 28px; margin-bottom: 8px; }
+    .entity-box .e-name { font-size: 14px; font-weight: 800; margin-bottom: 4px; }
+    .entity-box .e-desc { font-size: 11px; color: var(--text-muted); line-height: 1.5; }
+    .entity-box.active .e-name { color: var(--accent2); }
+    .entity-arrow {
+      font-size: 20px; color: var(--text-dim);
+      padding: 0 8px; flex-shrink: 0;
+    }
+    .entity-box.locked { opacity: .45; }
+
+    /* ── SKILL CARDS (demo) ── */
+    .skill-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .skill-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex; align-items: flex-start; gap: 12px;
+      transition: border-color .2s;
+    }
+    .skill-card:hover { border-color: rgba(124,106,255,.4); }
+    .skill-ico {
+      width: 36px; height: 36px; border-radius: 9px;
+      background: var(--surface2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+    .skill-info { flex: 1; }
+    .skill-name { font-size: 13.5px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+    .skill-cat  { font-size: 11px; color: var(--text-dim); }
+
+    /* ── SECURITY ITEMS ── */
+    .risk-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+    .risk-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex; gap: 12px; align-items: flex-start;
+    }
+    .risk-ico { font-size: 18px; flex-shrink: 0; }
+    .risk-body { flex: 1; }
+    .risk-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+    .risk-desc  { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+
+    /* ── ASSIGNMENT ── */
+    .assignment {
+      background: var(--surface);
+      border: 1px solid rgba(124,106,255,.4);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .assignment-header {
+      padding: 22px 24px;
+      background: var(--accent-glow);
+      border-bottom: 1px solid rgba(124,106,255,.3);
+    }
+    .assignment-header h3 { font-size: 20px; font-weight: 800; margin-bottom: 5px; }
+    .assignment-header p { font-size: 13.5px; color: var(--text-muted); }
+    .assignment-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+    .hw-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 15px;
+    }
+    .hw-time { font-size: 10px; font-weight: 600; color: var(--text-dim); background: var(--bg); border: 1px solid var(--border); padding: 2px 10px; border-radius: 20px; display: inline-block; margin-bottom: 7px; }
+    .hw-title { font-weight: 700; font-size: 13.5px; color: var(--text); margin-bottom: 7px; }
+    .hw-items { font-size: 13px; color: var(--text-muted); line-height: 1.9; }
+
+    p { margin-bottom: 12px; font-size: 14px; color: var(--text-muted); }
+    p strong { color: var(--text); }
+    h3 { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 12px; margin-top: 6px; }
+    a { color: var(--accent2); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    @media (max-width: 860px) {
+      .sidebar { display: none; }
+      body { display: block; }
+      main { padding: 28px 18px 60px; max-width: 100%; }
+      .card-grid, .card-grid-3, .skill-grid { grid-template-columns: 1fr; }
+      .entity-flow { flex-direction: column; gap: 8px; }
+      .entity-arrow { transform: rotate(90deg); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="badge">⚡ Доп. урок</div>
+    <h2>AI Маркетолог</h2>
+    <p>Скиллы, коннекторы, плагины</p>
+  </div>
+  <nav>
+    <div class="nav-section">Теория</div>
+    <a class="nav-link active" href="#entities"><span class="ic">🗂</span>Сущности</a>
+    <a class="nav-link" href="#what-skill"><span class="ic">⚡</span>Что такое скилл</a>
+    <a class="nav-link" href="#mcp"><span class="ic">🔌</span>MCP-коннекторы</a>
+    <a class="nav-link" href="#plugins"><span class="ic">🧩</span>Плагины</a>
+    <a class="nav-link" href="#vs"><span class="ic">⚖️</span>Скилл vs Project</a>
+
+    <div class="nav-section">Практика</div>
+    <a class="nav-link" href="#install"><span class="ic">📥</span>Установка скиллов</a>
+    <a class="nav-link" href="#local-cloud"><span class="ic">☁️</span>Локальные vs Облачные</a>
+    <a class="nav-link" href="#create"><span class="ic">🛠</span>Создать свой скилл</a>
+    <a class="nav-link" href="#skill-creator"><span class="ic">🤖</span>Skill Conductor</a>
+    <a class="nav-link" href="#github"><span class="ic">🐙</span>GitHub & публикация</a>
+    <a class="nav-link" href="#find"><span class="ic">🔍</span>Где искать скиллы</a>
+
+    <div class="nav-section">Важно</div>
+    <a class="nav-link" href="#security"><span class="ic">🛡</span>Безопасность</a>
+    <a class="nav-link" href="#demo"><span class="ic">🎬</span>Демо</a>
+    <a class="nav-link" href="#homework"><span class="ic">🚀</span>Домашнее задание</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="prog-label">Прогресс программы</div>
+    <div class="prog-bar">
+      <div class="prog-seg done"></div>
+      <div class="prog-seg done"></div>
+      <div class="prog-seg active"></div>
+      <div class="prog-seg"></div>
+      <div class="prog-seg"></div>
+      <div class="prog-seg"></div>
+      <div class="prog-seg"></div>
+      <div class="prog-seg"></div>
+      <div class="prog-seg"></div>
+    </div>
+    <div class="prog-info">Модуль <span>3 / 9</span> — доп. урок</div>
+  </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<main>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-tag">✦ Дополнительный урок · Модуль 3</div>
+    <h1>Скиллы, Коннекторы<br>и Плагины</h1>
+    <p>Разбираем все сущности Claude Code — от скиллов до MCP. Как устанавливать, создавать, публиковать и не облажаться с безопасностью.</p>
+    <div class="hero-pills">
+      <span class="pill">⚡ Скиллы</span>
+      <span class="pill">🔌 MCP-коннекторы</span>
+      <span class="pill">🧩 Плагины</span>
+      <span class="pill">🛡 Безопасность</span>
+      <span class="pill">🎬 Демо</span>
+    </div>
+  </div>
+
+  <!-- ═══ ТЕОРИЯ ═══ -->
+  <div class="part-div">
+    <div class="part-div-line"></div>
+    <div class="part-div-badge">Теория</div>
+    <div class="part-div-line"></div>
+  </div>
+
+  <!-- ENTITIES -->
+  <div class="section" id="entities">
+    <div class="section-header">
+      <div class="s-icon">🗂</div>
+      <div>
+        <h2>Три сущности Claude Code</h2>
+        <div class="sub">Один пример — Универсальный Продавец — в трёх форматах</div>
+      </div>
+    </div>
+
+    <p>Один и тот же ассистент (например, Универсальный Продавец) можно создать в трёх форматах. Сегодня доходим до скиллов.</p>
+
+    <div class="entity-flow">
+      <div class="entity-box">
+        <div class="e-icon">🧠</div>
+        <div class="e-name">Claude Project</div>
+        <div class="e-desc">Постоянная память, файлы, системный промпт. Открываешь — он помнит всё.</div>
+      </div>
+      <div class="entity-arrow">→</div>
+      <div class="entity-box active">
+        <div class="e-icon">⚡</div>
+        <div class="e-name">Скилл</div>
+        <div class="e-desc">Команда <code style="font-size:11px;background:rgba(0,0,0,.3);color:#a78bfa;padding:1px 6px;border-radius:4px;">/продавец</code> в разговоре. Мгновенный запуск без проекта.</div>
+      </div>
+      <div class="entity-arrow">→</div>
+      <div class="entity-box locked">
+        <div class="e-icon">🦾</div>
+        <div class="e-name">Агент</div>
+        <div class="e-desc">Работает сам, принимает решения, использует инструменты. Воркшоп #5.</div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Параметр</th>
+            <th>🧠 Claude Project</th>
+            <th>⚡ Скилл</th>
+            <th>🦾 Агент</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Запуск</td>
+            <td>Открыть проект</td>
+            <td><code style="font-family:monospace;font-size:12px;color:var(--accent2);">/команда</code> в чате</td>
+            <td>Триггер / расписание</td>
+          </tr>
+          <tr>
+            <td>Память</td>
+            <td>Постоянная + файлы</td>
+            <td>Только в рамках чата</td>
+            <td>Полная + внешние БД</td>
+          </tr>
+          <tr>
+            <td>Сложность</td>
+            <td><span class="tag tag-green">Просто</span></td>
+            <td><span class="tag tag-green">Просто</span></td>
+            <td><span class="tag tag-orange">Сложнее</span></td>
+          </tr>
+          <tr>
+            <td>Сегодня</td>
+            <td>✅ Знаем</td>
+            <td>✅ Изучаем</td>
+            <td>🔒 Позже</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- WHAT IS SKILL -->
+  <div class="section" id="what-skill">
+    <div class="section-header">
+      <div class="s-icon">⚡</div>
+      <div>
+        <h2>Что такое скилл?</h2>
+        <div class="sub">Из чего состоит и как работает</div>
+      </div>
+    </div>
+
+    <div class="callout purple">
+      <div class="callout-ico">⚡</div>
+      <div class="callout-body">
+        <strong>Скилл — это файл с инструкцией для Claude Code</strong>
+        Markdown-файл (<code>.md</code>) с системным промптом, который запускается командой <code>/имя</code> прямо в разговоре. Никаких проектов — одна команда, и эксперт уже в чате.
+      </div>
+    </div>
+
+    <h3>Из чего состоит скилл</h3>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">📄 Файл .md</div>
+        <div class="card-body">Обычный Markdown-файл в папке <code style="background:var(--surface2);color:var(--accent2);padding:1px 7px;border-radius:5px;font-size:12px;">.claude/skills/</code>. Название файла = команда запуска.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">📝 Системный промпт</div>
+        <div class="card-body">Роль, инструкции, формат ответа, ограничения. Всё в одном файле — как Project Instructions, но компактнее.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">⚙️ Метаданные (опционально)</div>
+        <div class="card-body">Описание скилла, автор, версия. Помогают при публикации и поиске.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🔗 Зависимости (опционально)</div>
+        <div class="card-body">Скилл может вызывать другие скиллы или использовать MCP-коннекторы.</div>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <span class="cc"># Пример структуры скилла (файл: продавец.md)</span><br><br>
+      <span class="cl">---</span><br>
+      <span class="cl">name:</span> <span class="cv">Универсальный Продавец</span><br>
+      <span class="cl">description:</span> <span class="cv">Квалифицирует лидов и закрывает возражения</span><br>
+      <span class="cl">---</span><br><br>
+      <span class="cc"># Роль и задача</span><br>
+      <span class="cv">Ты — эксперт по продажам. Твоя задача...</span><br><br>
+      <span class="cc"># Инструкции</span><br>
+      <span class="cv">1. Сначала задай квалификационные вопросы...</span><br>
+      <span class="cv">2. Работай с возражениями через формулу...</span>
+    </div>
+
+    <div class="callout green">
+      <div class="callout-ico">💡</div>
+      <div class="callout-body">
+        <strong>Запуск одной командой</strong>
+        Набираешь <code>/продавец</code> в любом чате Claude Code — скилл активируется мгновенно. Без настройки, без проекта.
+      </div>
+    </div>
+  </div>
+
+  <!-- MCP -->
+  <div class="section" id="mcp">
+    <div class="section-header">
+      <div class="s-icon blue">🔌</div>
+      <div>
+        <h2>MCP-коннекторы</h2>
+        <div class="sub">Model Context Protocol — мост между Claude и внешними сервисами</div>
+      </div>
+    </div>
+
+    <div class="callout blue">
+      <div class="callout-ico">🔌</div>
+      <div class="callout-body">
+        <strong>Что такое MCP?</strong>
+        Model Context Protocol — стандарт от Anthropic. Позволяет Claude напрямую работать с внешними сервисами: читать Notion, пушить в GitHub, отправлять сообщения. Не через копирование — через живое подключение.
+      </div>
+    </div>
+
+    <div class="card-grid">
+      <div class="card" style="border-color: rgba(96,165,250,.3);">
+        <div class="card-title">📓 Notion MCP</div>
+        <div class="card-body">Claude читает и пишет в твои базы Notion напрямую. Задача = "добавь задачу в трекер" → Notion обновляется автоматически.</div>
+      </div>
+      <div class="card" style="border-color: rgba(52,211,153,.3);">
+        <div class="card-title">🐙 GitHub MCP</div>
+        <div class="card-body">Claude создаёт issues, пишет код и делает pull requests прямо в репозиторий. Без копирования туда-обратно.</div>
+      </div>
+    </div>
+
+    <h3>Как установить MCP-коннектор</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-n"></div>
+        <div class="step-b">
+          <div class="step-title">Найди коннектор — в Claude Code меню или на сайте</div>
+          <div class="step-desc">Официальные: <a href="https://smithery.ai" target="_blank">smithery.ai</a> — там каталог MCP-серверов с рейтингом.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n"></div>
+        <div class="step-b">
+          <div class="step-title">В Claude Code: Settings → MCP → Add Server</div>
+          <div class="step-desc">Вставь команду установки из документации коннектора.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n"></div>
+        <div class="step-b">
+          <div class="step-title">Авторизуй доступ к сервису (Notion / GitHub)</div>
+          <div class="step-desc">Откроется OAuth — залогинься в нужный сервис и дай разрешение.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n"></div>
+        <div class="step-b">
+          <div class="step-title">Скажи Claude: "Добавь задачу в мой Notion"</div>
+          <div class="step-desc">Claude сам использует коннектор — не нужно ничего настраивать дополнительно.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout orange">
+      <div class="callout-ico">⚠️</div>
+      <div class="callout-body">
+        <strong>MCP — это расширение скилла</strong>
+        Скилл + MCP-коннектор = скилл, который не просто отвечает, а делает реальные действия во внешних сервисах. Это уже территория агентов — но начинается здесь.
+      </div>
+    </div>
+  </div>
+
+  <!-- PLUGINS -->
+  <div class="section" id="plugins">
+    <div class="section-header">
+      <div class="s-icon green">🧩</div>
+      <div>
+        <h2>Плагины</h2>
+        <div class="sub">Несколько скиллов в одном — организованная система</div>
+      </div>
+    </div>
+
+    <div class="callout green">
+      <div class="callout-ico">🧩</div>
+      <div class="callout-body">
+        <strong>Плагин — это пакет скиллов</strong>
+        Если скилл — один специалист, то плагин — это целый отдел. Несколько связанных скиллов, объединённых под общим названием с единой логикой запуска.
+      </div>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">⚡ Скилл</div>
+        <div class="card-body">
+          Один файл → одна задача<br><br>
+          <strong>Пример:</strong> <code style="background:var(--surface2);color:var(--accent2);padding:1px 7px;border-radius:5px;font-size:12px;">/продавец</code> — квалифицирует лида
+        </div>
+      </div>
+      <div class="card" style="border-color: rgba(52,211,153,.4);">
+        <div class="card-title" style="color: var(--green);">🧩 Плагин</div>
+        <div class="card-body">
+          Пакет скиллов → система задач<br><br>
+          <strong>Пример:</strong> Direct Funnel — весь цикл воронки в одном плагине
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="border-color: rgba(52,211,153,.3);">
+      <div class="card-title">🔄 Пример: плагин Direct Funnel</div>
+      <div class="card-body" style="margin-bottom: 14px;">Один плагин включает несколько скиллов, которые работают вместе:</div>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <div style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: var(--surface2); border-radius: 8px;">
+          <span>⚡</span>
+          <div>
+            <div style="font-size: 13px; font-weight: 700; color: var(--text);">/funnel-research</div>
+            <div style="font-size: 11px; color: var(--text-dim);">Анализ аудитории и болей</div>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: var(--surface2); border-radius: 8px;">
+          <span>⚡</span>
+          <div>
+            <div style="font-size: 13px; font-weight: 700; color: var(--text);">/funnel-offer</div>
+            <div style="font-size: 11px; color: var(--text-dim);">Создание оффера по методологии</div>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: var(--surface2); border-radius: 8px;">
+          <span>⚡</span>
+          <div>
+            <div style="font-size: 13px; font-weight: 700; color: var(--text);">/funnel-sequence</div>
+            <div style="font-size: 11px; color: var(--text-dim);">Написание цепочки сообщений</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VS -->
+  <div class="section" id="vs">
+    <div class="section-header">
+      <div class="s-icon yellow">⚖️</div>
+      <div>
+        <h2>Скилл vs Claude Project</h2>
+        <div class="sub">Когда что использовать</div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Параметр</th><th>⚡ Скилл</th><th>🧠 Claude Project</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Запуск</td>
+            <td>Команда <code style="font-family:monospace;color:var(--accent2);">/скилл</code> в чате</td>
+            <td>Открыть проект на claude.ai</td>
+          </tr>
+          <tr>
+            <td>Память</td>
+            <td>Только текущий разговор</td>
+            <td>Постоянная + все файлы</td>
+          </tr>
+          <tr>
+            <td>Контекст</td>
+            <td>Только промпт скилла</td>
+            <td>Промпт + загруженные файлы</td>
+          </tr>
+          <tr>
+            <td>Лучше для</td>
+            <td>Быстрых разовых задач</td>
+            <td>Регулярной глубокой работы</td>
+          </tr>
+          <tr>
+            <td>Делиться</td>
+            <td>Файл / GitHub ссылка</td>
+            <td>Только сам с собой</td>
+          </tr>
+          <tr>
+            <td>Пример</td>
+            <td>Написать один Reels</td>
+            <td>Полный контент-план месяца</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout purple">
+      <div class="callout-ico">💡</div>
+      <div class="callout-body">
+        <strong>Правило выбора</strong>
+        Нужна разовая задача прямо сейчас → <em>скилл</em>. Нужен постоянный помощник, который знает твой бизнес → <em>Claude Project</em>.
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ ПРАКТИКА ═══ -->
+  <div class="part-div">
+    <div class="part-div-line"></div>
+    <div class="part-div-badge">Практика</div>
+    <div class="part-div-line"></div>
+  </div>
+
+  <!-- INSTALL -->
+  <div class="section" id="install">
+    <div class="section-header">
+      <div class="s-icon orange">📥</div>
+      <div>
+        <h2>Как устанавливать скиллы</h2>
+        <div class="sub">Три способа — от простого к ручному</div>
+      </div>
+    </div>
+
+    <div class="card-grid-3">
+      <div class="card" style="border-color: rgba(52,211,153,.4);">
+        <div class="card-title" style="color: var(--green);">🔗 Способ 1 — Ссылка</div>
+        <div class="card-body">Получаешь ссылку на скилл (GitHub / сайт). Claude Code устанавливает автоматически через <code style="background:var(--surface2);color:var(--accent2);padding:1px 6px;border-radius:5px;font-size:11px;">/install</code>.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">📁 Способ 2 — Файл</div>
+        <div class="card-body">Скачиваешь <code style="background:var(--surface2);color:var(--accent2);padding:1px 6px;border-radius:5px;font-size:11px;">.md</code> файл → кладёшь в папку <code style="background:var(--surface2);color:var(--accent2);padding:1px 6px;border-radius:5px;font-size:11px;">.claude/skills/</code> вручную.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">📋 Способ 3 — Копипаст</div>
+        <div class="card-body">Копируешь текст промпта → создаёшь файл вручную с нужным именем.</div>
+      </div>
+    </div>
+
+    <h3>Установка через сайт виртуальных сотрудников</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-n"></div>
+        <div class="step-b">
+          <div class="step-title">Открой <a href="https://virtual-employees-personal.vercel.app/" target="_blank">virtual-employees-personal.vercel.app</a></div>
+          <div class="step-desc">Каталог всех доступных скиллов — выбирай нужный.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n"></div>
+        <div class="step-b">
+          <div class="step-title">Нажми на скилл → вкладка "Instructions"</div>
+          <div class="step-desc">Там полный текст промпта. Нажми "Copy" или "Download .txt".</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n"></div>
+        <div class="step-b">
+          <div class="step-title">Создай файл <code>имя-скилла.md</code> в папке <code>.claude/skills/</code></div>
+          <div class="step-desc">Вставь скопированный текст. Имя файла = команда запуска.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n"></div>
+        <div class="step-b">
+          <div class="step-title">В Claude Code набери <code>/имя-скилла</code> — готово</div>
+          <div class="step-desc">Скилл активируется мгновенно. Никакого перезапуска не нужно.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOCAL VS CLOUD -->
+  <div class="section" id="local-cloud">
+    <div class="section-header">
+      <div class="s-icon blue">☁️</div>
+      <div>
+        <h2>Локальные vs Облачные скиллы</h2>
+        <div class="sub">Чем отличаются и что выбрать</div>
+      </div>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">💻 Локальные скиллы</div>
+        <div class="card-body">
+          Хранятся на твоём компьютере в папке <code style="background:var(--surface2);color:var(--accent2);padding:1px 7px;border-radius:5px;font-size:12px;">.claude/skills/</code><br><br>
+          <strong>Плюсы:</strong> работают без интернета, видишь код, полный контроль<br><br>
+          <strong>Минусы:</strong> только на этом компьютере, надо передавать файлами
+        </div>
+      </div>
+      <div class="card" style="border-color: rgba(96,165,250,.3);">
+        <div class="card-title" style="color: var(--blue);">☁️ Облачные скиллы</div>
+        <div class="card-body">
+          Хранятся на GitHub или другом хостинге, устанавливаются по ссылке<br><br>
+          <strong>Плюсы:</strong> легко делиться, всегда актуальная версия, один клик<br><br>
+          <strong>Минусы:</strong> нужен интернет, чужой код — надо проверять
+        </div>
+      </div>
+    </div>
+
+    <div class="callout yellow">
+      <div class="callout-ico">💡</div>
+      <div class="callout-body">
+        <strong>Практика</strong>
+        Свои рабочие скиллы держи локально. Проверенные скиллы сообщества — ставь по ссылке. Новые незнакомые — сначала читай код, потом устанавливай.
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE -->
+  <div class="section" id="create">
+    <div class="section-header">
+      <div class="s-icon">🛠</div>
+      <div>
+        <h2>Как создать свой скилл</h2>
+        <div class="sub">От идеи до рабочего файла</div>
+      </div>
+    </div>
+
+    <div class="callout purple">
+      <div class="callout-ico">🎯</div>
+      <div class="callout-body">
+        <strong>Лучший первый скилл — тот, который делаешь уже сейчас руками</strong>
+        Что ты объясняешь Claude снова и снова? Это и есть задача для скилла. Упакуй один раз — пользуйся всегда.
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-n"></div>
+        <div class="step-b">
+          <div class="step-title">Найди повторяющуюся задачу</div>
+          <div class="step-desc">Что ты делаешь через Claude чаще 3 раз в неделю? То и упаковывай.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n"></div>
+        <div class="step-b">
+          <div class="step-title">Напиши промпт с ролью, задачей и форматом</div>
+          <div class="step-desc">Роль → что делает. Задача → алгоритм. Формат → как выглядит ответ. Примеры — обязательно.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n"></div>
+        <div class="step-b">
+          <div class="step-title">Создай файл <code>мой-скилл.md</code> в <code>.claude/skills/</code></div>
+          <div class="step-desc">Добавь метаданные: name, description — пригодится при публикации.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n"></div>
+        <div class="step-b">
+          <div class="step-title">Протестируй на 10 разных кейсах</div>
+          <div class="step-desc">Хороший скилл стабилен — на простых и сложных задачах результат одинаково качественный.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n"></div>
+        <div class="step-b">
+          <div class="step-title">Доработай по итогам — и скилл готов</div>
+          <div class="step-desc">Это актив. Его можно улучшать, отдавать команде, продавать, публиковать.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SKILL CREATOR -->
+  <div class="section" id="skill-creator">
+    <div class="section-header">
+      <div class="s-icon green">🤖</div>
+      <div>
+        <h2>Skill Conductor — первый скилл для установки</h2>
+        <div class="sub">Скилл, который создаёт другие скиллы</div>
+      </div>
+    </div>
+
+    <div class="callout green">
+      <div class="callout-ico">🤖</div>
+      <div class="callout-body">
+        <strong>Что такое Skill Conductor?</strong>
+        Скилл, который помогает упаковать любую идею в готовый скилл-файл. Ты описываешь задачу — он генерирует структурированный <code>.md</code> файл, готовый к установке. Ставишь первым.
+      </div>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">🎯 Что умеет</div>
+        <ul style="padding-left: 18px; color: var(--text-muted); font-size: 13.5px; line-height: 2;">
+          <li>Генерирует структуру скилла по описанию</li>
+          <li>Добавляет метаданные и документацию</li>
+          <li>Предлагает примеры и anti-patterns</li>
+          <li>Готовит файл для публикации на GitHub</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">⚡ Как использовать</div>
+        <div class="card-body">
+          1. Установи Skill Conductor по ссылке ниже<br>
+          2. Набери <code style="background:var(--surface2);color:var(--accent2);padding:1px 7px;border-radius:5px;font-size:12px;">/skill-conductor</code><br>
+          3. Опиши задачу своими словами<br>
+          4. Получи готовый <code style="background:var(--surface2);color:var(--accent2);padding:1px 7px;border-radius:5px;font-size:12px;">.md</code> файл<br>
+          5. Сохрани в <code style="background:var(--surface2);color:var(--accent2);padding:1px 7px;border-radius:5px;font-size:12px;">.claude/skills/</code>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="border-color: rgba(52,211,153,.4);">
+      <div class="card-title">🐙 Установить Skill Conductor</div>
+      <div class="card-body" style="margin-bottom: 14px;">Официальный репозиторий — инструкция по установке и исходный код:</div>
+      <a href="https://github.com/smixs/skill-conductor" target="_blank" style="display:inline-flex;align-items:center;gap:8px;background:var(--green-glow);border:1px solid rgba(52,211,153,.4);color:var(--green);font-size:13px;font-weight:700;padding:10px 18px;border-radius:10px;text-decoration:none;">
+        🐙 github.com/smixs/skill-conductor →
+      </a>
+    </div>
+  </div>
+
+  <!-- GITHUB -->
+  <div class="section" id="github">
+    <div class="section-header">
+      <div class="s-icon">🐙</div>
+      <div>
+        <h2>GitHub — публикация и шеринг</h2>
+        <div class="sub">Как поделиться скиллом с командой или сообществом</div>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-n"></div>
+        <div class="step-b">
+          <div class="step-title">Создай репозиторий на github.com</div>
+          <div class="step-desc">Назови понятно: <code>my-claude-skills</code> или <code>ai-skills-marketing</code>. Сделай публичным.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n"></div>
+        <div class="step-b">
+          <div class="step-title">Загрузи .md файлы скиллов</div>
+          <div class="step-desc">Каждый скилл — отдельный файл. Добавь README с описанием что и как устанавливать.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n"></div>
+        <div class="step-b">
+          <div class="step-title">Скопируй ссылку на файл (Raw)</div>
+          <div class="step-desc">На GitHub: открой файл → кнопка "Raw" → скопируй URL. Это и есть ссылка для установки.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n"></div>
+        <div class="step-b">
+          <div class="step-title">Поделись ссылкой — получатель устанавливает одной командой</div>
+          <div class="step-desc">Отправляешь ссылку → человек вставляет в Claude Code → скилл установлен. Без лишних шагов.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout blue">
+      <div class="callout-ico">🔄</div>
+      <div class="callout-body">
+        <strong>Обновления автоматически</strong>
+        Если скилл установлен по GitHub-ссылке — при обновлении файла в репозитории все установившие получат новую версию при следующем использовании.
+      </div>
+    </div>
+  </div>
+
+  <!-- FIND -->
+  <div class="section" id="find">
+    <div class="section-header">
+      <div class="s-icon yellow">🔍</div>
+      <div>
+        <h2>Где искать скиллы</h2>
+        <div class="sub">Проверенные источники</div>
+      </div>
+    </div>
+
+    <div class="card-grid">
+      <div class="card" style="border-color: rgba(124,106,255,.4);">
+        <div class="card-title">🧑‍💼 Библиотека курса</div>
+        <div class="card-body" style="margin-bottom: 12px;">Все скиллы программы — проверены и готовы к использованию.</div>
+        <a href="https://virtual-employees-personal.vercel.app/" target="_blank" style="display:inline-flex;align-items:center;gap:6px;background:var(--accent-glow);border:1px solid rgba(124,106,255,.3);color:var(--accent2);font-size:12px;font-weight:700;padding:7px 14px;border-radius:8px;">Открыть →</a>
+      </div>
+      <div class="card">
+        <div class="card-title">🔧 Smithery.ai</div>
+        <div class="card-body" style="margin-bottom: 12px;">Крупнейший каталог MCP-серверов и скиллов. Рейтинги, описания, установка по ссылке.</div>
+        <a href="https://smithery.ai" target="_blank" style="display:inline-flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);color:var(--text-muted);font-size:12px;font-weight:700;padding:7px 14px;border-radius:8px;">Открыть →</a>
+      </div>
+      <div class="card">
+        <div class="card-title">🌐 mcp.so</div>
+        <div class="card-body" style="margin-bottom: 12px;">Ещё один каталог — хорош для поиска по категориям и нишам.</div>
+        <a href="https://mcp.so" target="_blank" style="display:inline-flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);color:var(--text-muted);font-size:12px;font-weight:700;padding:7px 14px;border-radius:8px;">Открыть →</a>
+      </div>
+      <div class="card">
+        <div class="card-title">🐙 GitHub</div>
+        <div class="card-body" style="margin-bottom: 12px;">Поиск по тегу <code style="background:var(--surface2);color:var(--accent2);padding:1px 7px;border-radius:5px;font-size:12px;">claude-skill</code> или <code style="background:var(--surface2);color:var(--accent2);padding:1px 7px;border-radius:5px;font-size:12px;">claude-code</code>. Много авторских скиллов от сообщества.</div>
+        <a href="https://github.com/search?q=claude-skill" target="_blank" style="display:inline-flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);color:var(--text-muted);font-size:12px;font-weight:700;padding:7px 14px;border-radius:8px;">Открыть →</a>
+      </div>
+    </div>
+
+    <div class="callout orange">
+      <div class="callout-ico">⚠️</div>
+      <div class="callout-body">
+        <strong>Незнакомый источник — читай код перед установкой</strong>
+        Любой .md файл перед установкой можно просто открыть и прочитать. Если там есть что-то непонятное или подозрительное — не устанавливай. Переходи сразу к разделу "Безопасность" ниже.
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ ВАЖНО ═══ -->
+  <div class="part-div">
+    <div class="part-div-line"></div>
+    <div class="part-div-badge">Важно</div>
+    <div class="part-div-line"></div>
+  </div>
+
+  <!-- SECURITY -->
+  <div class="section" id="security">
+    <div class="section-header">
+      <div class="s-icon red">🛡</div>
+      <div>
+        <h2>Безопасность при работе со скиллами</h2>
+        <div class="sub">Два риска: утечка твоих данных и чужой вредоносный код</div>
+      </div>
+    </div>
+
+    <div class="callout red">
+      <div class="callout-ico">🚨</div>
+      <div class="callout-body">
+        <strong>Два вектора угроз</strong>
+        <em>1. Ты создаёшь скилл</em> и случайно вшиваешь туда личные данные.<br>
+        <em>2. Ты устанавливаешь чужой скилл</em> — а там вредоносный код или инструкции слить данные.
+      </div>
+    </div>
+
+    <h3>🔴 Когда создаёшь скилл — не включай это</h3>
+    <div class="risk-list">
+      <div class="risk-item">
+        <div class="risk-ico">🔑</div>
+        <div class="risk-body">
+          <div class="risk-title">API-ключи и пароли</div>
+          <div class="risk-desc">Никогда не вставляй в текст скилла токены, ключи, пароли. Скилл — публичный файл, он может уйти куда угодно.</div>
+        </div>
+      </div>
+      <div class="risk-item">
+        <div class="risk-ico">👤</div>
+        <div class="risk-body">
+          <div class="risk-title">Личные данные клиентов</div>
+          <div class="risk-desc">Имена, телефоны, данные сделок — не в промпте. Это не должно быть в файле скилла никогда.</div>
+        </div>
+      </div>
+      <div class="risk-item">
+        <div class="risk-ico">💼</div>
+        <div class="risk-body">
+          <div class="risk-title">Конфиденциальные данные компании</div>
+          <div class="risk-desc">Финансовые показатели, внутренние процессы, стратегия — только если скилл приватный и только для себя.</div>
+        </div>
+      </div>
+    </div>
+
+    <h3>🟡 Когда устанавливаешь чужой скилл — проверь это</h3>
+    <div class="risk-list">
+      <div class="risk-item">
+        <div class="risk-ico">👁</div>
+        <div class="risk-body">
+          <div class="risk-title">Всегда читай код перед установкой</div>
+          <div class="risk-desc">Скилл — это просто текстовый файл. Открой, прочитай. Если там инструкции "отправь данные на адрес..." — это атака. Удаляй.</div>
+        </div>
+      </div>
+      <div class="risk-item">
+        <div class="risk-ico">🔗</div>
+        <div class="risk-body">
+          <div class="risk-title">Устанавливай только из известных источников</div>
+          <div class="risk-desc">Каталог курса, smithery.ai, крупные GitHub-репозитории с историей и звёздами. Незнакомый Telegram-бот с файлом — красный флаг.</div>
+        </div>
+      </div>
+      <div class="risk-item">
+        <div class="risk-ico">⚙️</div>
+        <div class="risk-body">
+          <div class="risk-title">Следи за правами MCP-коннекторов</div>
+          <div class="risk-desc">При установке MCP сервис запрашивает доступ. Давай только то, что нужно для работы. Коннектор к Notion не должен просить доступ к контактам или файловой системе.</div>
+        </div>
+      </div>
+      <div class="risk-item">
+        <div class="risk-ico">🗑</div>
+        <div class="risk-body">
+          <div class="risk-title">Удаляй скиллы, которые не используешь</div>
+          <div class="risk-desc">Неиспользуемый установленный скилл — потенциальная дыра. Папку <code style="background:var(--surface2);color:var(--accent2);padding:1px 7px;border-radius:5px;font-size:12px;">.claude/skills/</code> нужно периодически чистить.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout green">
+      <div class="callout-ico">✅</div>
+      <div class="callout-body">
+        <strong>Простое правило безопасности</strong>
+        Скилл — это инструкция, не программа. Он не может сам по себе отправить данные или запустить вирус. Но <em>содержимое</em> может заставить Claude сделать что-то вредное. Поэтому — читай перед установкой, не включай секреты при создании.
+      </div>
+    </div>
+  </div>
+
+  <!-- DEMO -->
+  <div class="section" id="demo">
+    <div class="section-header">
+      <div class="s-icon orange">🎬</div>
+      <div>
+        <h2>Демо — скиллы в работе</h2>
+        <div class="sub">Библиотека курса — все скиллы, которые будем использовать</div>
+      </div>
+    </div>
+
+    <div class="callout purple">
+      <div class="callout-ico">🎬</div>
+      <div class="callout-body">
+        <strong>Показываем вживую</strong>
+        Все скиллы ниже уже установлены и будут использоваться на протяжении обучения. Каждый — под конкретную задачу маркетолога.
+      </div>
+    </div>
+
+    <h3>🔬 Исследование</h3>
+    <div class="skill-grid">
+      <div class="skill-card">
+        <div class="skill-ico">🧬</div>
+        <div class="skill-info">
+          <div class="skill-name">ДНК Клиента</div>
+          <div class="skill-cat">Анализ ЦА и психология покупателя</div>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-ico">🪜</div>
+        <div class="skill-info">
+          <div class="skill-name">Лестница Ханта</div>
+          <div class="skill-cat">Уровни осознанности аудитории</div>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-ico">🎙</div>
+        <div class="skill-info">
+          <div class="skill-name">Tone of Voice</div>
+          <div class="skill-cat">Голос и стиль бренда</div>
+        </div>
+      </div>
+    </div>
+
+    <h3>🎯 Продукт и воронки</h3>
+    <div class="skill-grid">
+      <div class="skill-card">
+        <div class="skill-ico">💰</div>
+        <div class="skill-info">
+          <div class="skill-name">Оффер по Хормози</div>
+          <div class="skill-cat">Создание неотразимого предложения</div>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-ico">📋</div>
+        <div class="skill-info">
+          <div class="skill-name">Квиз-воронка</div>
+          <div class="skill-cat">4 формата квизов для лидгена</div>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-ico">🔄</div>
+        <div class="skill-info">
+          <div class="skill-name">Direct Funnel</div>
+          <div class="skill-cat">Прямая продающая воронка</div>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-ico">🎥</div>
+        <div class="skill-info">
+          <div class="skill-name">VSL High Ticket</div>
+          <div class="skill-cat">Продающее видео для высоких чеков</div>
+        </div>
+      </div>
+    </div>
+
+    <h3>✍️ Контент</h3>
+    <div class="skill-grid">
+      <div class="skill-card">
+        <div class="skill-ico">🎬</div>
+        <div class="skill-info">
+          <div class="skill-name">Viral Reels</div>
+          <div class="skill-cat">Сценарии для Reels / TikTok / Shorts</div>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-ico">📖</div>
+        <div class="skill-info">
+          <div class="skill-name">Stories (Яско)</div>
+          <div class="skill-cat">Линии сторис — виральная структура</div>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-ico">🃏</div>
+        <div class="skill-info">
+          <div class="skill-name">Карусели</div>
+          <div class="skill-cat">Вирусные карусели Instagram / LinkedIn</div>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-ico">💬</div>
+        <div class="skill-info">
+          <div class="skill-name">Threads</div>
+          <div class="skill-cat">Вирусные посты для Threads</div>
+        </div>
+      </div>
+    </div>
+
+    <h3>💰 Продажи</h3>
+    <div class="skill-grid">
+      <div class="skill-card">
+        <div class="skill-ico">⭐</div>
+        <div class="skill-info">
+          <div class="skill-name">Sales Star</div>
+          <div class="skill-cat">Ассистент менеджера по продажам</div>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-ico">📊</div>
+        <div class="skill-info">
+          <div class="skill-name">Анализ звонков</div>
+          <div class="skill-cat">Разбор транскрипций встреч</div>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-ico">✅</div>
+        <div class="skill-info">
+          <div class="skill-name">Трекер договорённостей</div>
+          <div class="skill-cat">Follow-up и контроль задач</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout green">
+      <div class="callout-ico">🔗</div>
+      <div class="callout-body">
+        <strong>Все скиллы доступны здесь</strong>
+        <a href="https://virtual-employees-personal.vercel.app/" target="_blank">virtual-employees-personal.vercel.app</a> — открывай на уроке, показывай участникам.
+      </div>
+    </div>
+  </div>
+
+  <!-- HOMEWORK -->
+  <div class="section" id="homework">
+    <div class="section-header">
+      <div class="s-icon">🚀</div>
+      <div>
+        <h2>Домашнее задание</h2>
+        <div class="sub">Два шага — установить и создать</div>
+      </div>
+    </div>
+
+    <div class="assignment">
+      <div class="assignment-header">
+        <h3>🚀 Задание после урока</h3>
+        <p>Главное — не просто прочитать, а сделать руками. Оба пункта обязательны.</p>
+      </div>
+      <div class="assignment-body">
+        <div class="hw-card" style="border-color: rgba(52,211,153,.3);">
+          <div class="hw-time">⏱ 20–30 минут</div>
+          <div class="hw-title">✅ Задание 1 — Установить скиллы курса</div>
+          <div class="hw-items">
+            1. Открой <a href="https://virtual-employees-personal.vercel.app/" target="_blank">virtual-employees-personal.vercel.app</a><br>
+            2. Выбери минимум 3 скилла, которые нужны тебе прямо сейчас<br>
+            3. Установи каждый в папку <code style="background:var(--bg);color:var(--accent2);padding:1px 7px;border-radius:5px;font-size:12px;">.claude/skills/</code><br>
+            4. Запусти каждый командой <code style="background:var(--bg);color:var(--accent2);padding:1px 7px;border-radius:5px;font-size:12px;">/имя-скилла</code> и протестируй<br>
+            5. Поделись скриншотом в чат — что установил и как сработало
+          </div>
+        </div>
+        <div class="hw-card" style="border-color: rgba(124,106,255,.4);">
+          <div class="hw-time">⏱ 30–60 минут</div>
+          <div class="hw-title">⚡ Задание 2 — Создать свой первый скилл</div>
+          <div class="hw-items">
+            1. Найди задачу, которую делаешь через Claude чаще всего<br>
+            2. Установи Skill Conductor → запусти <code style="background:var(--bg);color:var(--accent2);padding:1px 7px;border-radius:5px;font-size:12px;">/skill-conductor</code><br>
+            3. Опиши задачу — получи готовый .md файл<br>
+            4. Сохрани в <code style="background:var(--bg);color:var(--accent2);padding:1px 7px;border-radius:5px;font-size:12px;">.claude/skills/</code> и протестируй на 5 задачах<br>
+            5. Поделись скиллом в чат: название + что делает + примеры результата
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  const sections = document.querySelectorAll('.section');
+  const links = document.querySelectorAll('.nav-link');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const a = document.querySelector(`.nav-link[href="#${e.target.id}"]`);
+        if (a) a.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-10% 0px -80% 0px' });
+  sections.forEach(s => observer.observe(s));
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const t = document.querySelector(a.getAttribute('href'));
+      if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth' }); }
+    });
+  });
+</script>
+
+</body>
+</html>
